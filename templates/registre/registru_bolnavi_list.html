@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — Secția Medicală{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h4 class="mb-2">{{ page_title }}</h4>
+    <div class="d-flex gap-2 mb-2">
+        <a href="{% url 'bolnavi-export-excel' %}{% if search %}?search={{ search }}{% endif %}"
+           class="btn btn-sm btn-outline-success no-print">
+            <i class="bi bi-file-earmark-excel"></i> Excel
+        </a>
+        <a href="{% url 'bolnavi-export-pdf' %}{% if search %}?search={{ search }}{% endif %}"
+           class="btn btn-sm btn-outline-danger no-print">
+            <i class="bi bi-file-earmark-pdf"></i> PDF
+        </a>
+        <a href="{% url 'bolnavi-create' %}" class="btn btn-sm btn-primary no-print">
+            <i class="bi bi-plus-lg"></i> Adaugă
+        </a>
+    </div>
+</div>
+
+<form method="get" class="mb-3 no-print">
+    <div class="input-group search-bar">
+        <input type="text" name="search" value="{{ search }}" class="form-control"
+               placeholder="Căutare după nume, diagnostic, grupă...">
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="bi bi-search"></i>
+        </button>
+        {% if search %}
+        <a href="{% url 'bolnavi-list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-lg"></i>
+        </a>
+        {% endif %}
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover table-register">
+        <thead>
+            <tr>
+                <th>Nr.</th>
+                <th>Nume Prenume Patronimicul</th>
+                <th>Adresare</th>
+                <th>Grupa Acad.</th>
+                <th>Diagnosticul</th>
+                <th>Indicații</th>
+                <th>Data</th>
+                <th class="no-print">Acțiuni</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in entries %}
+            <tr>
+                <td>{{ forloop.counter|add:page_obj.start_index|add:"-1" }}</td>
+                <td>
+                    <strong>{{ entry.nume }}</strong> {{ entry.prenume }}
+                    {% if entry.patronimicul %}{{ entry.patronimicul }}{% endif %}
+                </td>
+                <td>{{ entry.adresare|default:"-" }}</td>
+                <td>{{ entry.grupa_academica|default:"-" }}</td>
+                <td>{{ entry.diagnosticul|truncatewords:8 }}</td>
+                <td>{{ entry.indicatii|truncatewords:6|default:"-" }}</td>
+                <td class="text-nowrap">{{ entry.created_at|date:"d.m.Y" }}</td>
+                <td class="no-print text-nowrap">
+                    <a href="{% url 'bolnavi-update' entry.pk %}" class="btn btn-sm btn-outline-primary"
+                       title="Editează">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'bolnavi-delete' entry.pk %}" class="btn btn-sm btn-outline-danger"
+                       title="Șterge">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center text-muted py-4">
+                    {% if search %}
+                    Nicio înregistrare găsită pentru „{{ search }}".
+                    {% else %}
+                    Registrul este gol. <a href="{% url 'bolnavi-create' %}">Adăugați prima înregistrare</a>.
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="no-print">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}">
+                &laquo;
+            </a>
+        </li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}">{{ num }}</a>
+            </li>
+            {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}">
+                &raquo;
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

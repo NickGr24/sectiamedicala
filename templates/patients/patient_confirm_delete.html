@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Confirmare ștergere — Secția Medicală{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirmare ștergere</h5>
+            </div>
+            <div class="card-body">
+                <p>Sunteți sigur că doriți să ștergeți pacientul:</p>
+                <p class="fw-bold fs-5">{{ object }}</p>
+                <p class="text-muted">Atenție: nu puteți șterge un pacient care are înregistrări în registre.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Da, șterge
+                        </button>
+                        <a href="{% url 'patient-list' %}" class="btn btn-outline-secondary">
+                            Anulează
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

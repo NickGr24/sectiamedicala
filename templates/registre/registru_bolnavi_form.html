@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }} — Secția Medicală{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card form-card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-journal-medical"></i> {{ page_title }}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" id="bolnavi-form">
+                    {% csrf_token %}
+                    {{ form.patient_id }}
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="id_nume" class="form-label fw-bold">Nume *</label>
+                            {{ form.nume }}
+                            {% if form.nume.errors %}<div class="text-danger small">{{ form.nume.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="id_prenume" class="form-label fw-bold">Prenume *</label>
+                            {{ form.prenume }}
+                            {% if form.prenume.errors %}<div class="text-danger small">{{ form.prenume.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="id_patronimicul" class="form-label">Patronimicul</label>
+                            {{ form.patronimicul }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="id_adresare" class="form-label">Adresare</label>
+                            {{ form.adresare }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="id_grupa_academica" class="form-label">Grupa academică</label>
+                            <div class="d-flex gap-1 mb-1">
+                                <button type="button" class="btn btn-sm btn-outline-primary grupa-prefix" data-prefix="DFB-">DFB</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary grupa-prefix" data-prefix="APB-">APB</button>
+                            </div>
+                            {{ form.grupa_academica }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_diagnosticul" class="form-label fw-bold">Diagnosticul *</label>
+                        {{ form.diagnosticul }}
+                        {% if form.diagnosticul.errors %}<div class="text-danger small">{{ form.diagnosticul.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label fw-bold">Indicații</label>
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            {% for ind in indicatii_predefinite %}
+                            <button type="button" class="btn btn-sm btn-outline-secondary indicatie-chip"
+                                    data-text="{{ ind }}">
+                                {{ ind }}
+                            </button>
+                            {% endfor %}
+                        </div>
+                        {{ form.indicatii }}
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            {% if is_edit %}Salvează modificările{% else %}Adaugă înregistrare{% endif %}
+                        </button>
+                        <a href="{% url 'bolnavi-list' %}" class="btn btn-outline-secondary">
+                            Anulează
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/autocomplete.js' %}"></script>
+<script>
+document.querySelectorAll(".grupa-prefix").forEach(btn => {
+    btn.addEventListener("click", function() {
+        const input = document.getElementById("id_grupa_academica");
+        const prefix = this.dataset.prefix;
+        if (input.value.startsWith(prefix)) return;
+        input.value = prefix + input.value.replace(/^(DFB-|APB-)/, "");
+        input.focus();
+    });
+});
+document.querySelectorAll(".indicatie-chip").forEach(btn => {
+    btn.addEventListener("click", function() {
+        const textarea = document.getElementById("id_indicatii");
+        const current = textarea.value.trim();
+        const newText = this.dataset.text;
+        textarea.value = current ? current + ", " + newText : newText;
+        textarea.focus();
+    });
+});
+</script>
+{% endblock %}

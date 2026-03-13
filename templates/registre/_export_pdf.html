@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: sans-serif;
+            font-size: 10px;
+            margin: 15mm;
+        }
+        h1 {
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #333;
+            padding: 4px 6px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #e9ecef;
+            font-weight: bold;
+            font-size: 9px;
+            text-transform: uppercase;
+        }
+        td {
+            font-size: 9px;
+        }
+        .text-center { text-align: center; }
+        .date-col { white-space: nowrap; }
+        @page {
+            size: A4 landscape;
+            margin: 10mm;
+        }
+    </style>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+
+    {% if register_type == "bolnavi" %}
+    <table>
+        <thead>
+            <tr>
+                <th class="text-center">Nr.</th>
+                <th>Nume</th>
+                <th>Prenume</th>
+                <th>Patronimicul</th>
+                <th>Adresare</th>
+                <th>Grupa Acad.</th>
+                <th>Diagnosticul</th>
+                <th>Indicații</th>
+                <th>Data</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in entries %}
+            <tr>
+                <td class="text-center">{{ forloop.counter }}</td>
+                <td>{{ e.nume }}</td>
+                <td>{{ e.prenume }}</td>
+                <td>{{ e.patronimicul }}</td>
+                <td>{{ e.adresare|default:"-" }}</td>
+                <td>{{ e.grupa_academica|default:"-" }}</td>
+                <td>{{ e.diagnosticul }}</td>
+                <td>{{ e.indicatii|default:"-" }}</td>
+                <td class="date-col">{{ e.created_at|date:"d.m.Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" class="text-center">Nu sunt înregistrări.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% elif register_type == "certificate" %}
+    <table>
+        <thead>
+            <tr>
+                <th class="text-center">Nr.</th>
+                <th>Nume</th>
+                <th>Prenume</th>
+                <th>Patronimicul</th>
+                <th>Adresare</th>
+                <th>Grupa Acad.</th>
+                <th>Diagnosticul</th>
+                <th>De la</th>
+                <th>Până la</th>
+                <th>Zile</th>
+                <th>Data</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in entries %}
+            <tr>
+                <td class="text-center">{{ forloop.counter }}</td>
+                <td>{{ e.nume }}</td>
+                <td>{{ e.prenume }}</td>
+                <td>{{ e.patronimicul }}</td>
+                <td>{{ e.adresare|default:"-" }}</td>
+                <td>{{ e.grupa_academica|default:"-" }}</td>
+                <td>{{ e.diagnosticul }}</td>
+                <td class="date-col">{{ e.data_inceput|date:"d.m.Y" }}</td>
+                <td class="date-col">{{ e.data_sfarsit|date:"d.m.Y" }}</td>
+                <td class="text-center">{{ e.numar_zile }}</td>
+                <td class="date-col">{{ e.created_at|date:"d.m.Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="11" class="text-center">Nu sunt înregistrări.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</body>
+</html>

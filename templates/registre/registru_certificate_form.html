@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }} — Secția Medicală{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card form-card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-file-earmark-medical"></i> {{ page_title }}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" id="certificate-form">
+                    {% csrf_token %}
+                    {{ form.patient_id }}
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="id_nume" class="form-label fw-bold">Nume *</label>
+                            {{ form.nume }}
+                            {% if form.nume.errors %}<div class="text-danger small">{{ form.nume.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="id_prenume" class="form-label fw-bold">Prenume *</label>
+                            {{ form.prenume }}
+                            {% if form.prenume.errors %}<div class="text-danger small">{{ form.prenume.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="id_patronimicul" class="form-label">Patronimicul</label>
+                            {{ form.patronimicul }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="id_adresare" class="form-label">Adresare</label>
+                            {{ form.adresare }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="id_grupa_academica" class="form-label">Grupa academică</label>
+                            <div class="d-flex gap-1 mb-1">
+                                <button type="button" class="btn btn-sm btn-outline-primary grupa-prefix" data-prefix="DFB-">DFB</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary grupa-prefix" data-prefix="APB-">APB</button>
+                            </div>
+                            {{ form.grupa_academica }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_diagnosticul" class="form-label fw-bold">Diagnosticul *</label>
+                        {{ form.diagnosticul }}
+                        {% if form.diagnosticul.errors %}<div class="text-danger small">{{ form.diagnosticul.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="id_data_inceput" class="form-label fw-bold">Data început *</label>
+                            {{ form.data_inceput }}
+                            {% if form.data_inceput.errors %}<div class="text-danger small">{{ form.data_inceput.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="id_data_sfarsit" class="form-label fw-bold">Data sfârșit *</label>
+                            {{ form.data_sfarsit }}
+                            {% if form.data_sfarsit.errors %}<div class="text-danger small">{{ form.data_sfarsit.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <span id="numar-zile-display" class="badge bg-info duration-badge d-none"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i>
+                            {% if is_edit %}Salvează modificările{% else %}Adaugă certificat{% endif %}
+                        </button>
+                        <a href="{% url 'certificate-list' %}" class="btn btn-outline-secondary">
+                            Anulează
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/autocomplete.js' %}"></script>
+<script>
+document.querySelectorAll(".grupa-prefix").forEach(btn => {
+    btn.addEventListener("click", function() {
+        const input = document.getElementById("id_grupa_academica");
+        const prefix = this.dataset.prefix;
+        if (input.value.startsWith(prefix)) return;
+        input.value = prefix + input.value.replace(/^(DFB-|APB-)/, "");
+        input.focus();
+    });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const startDate = document.getElementById("id_data_inceput");
+    const endDate = document.getElementById("id_data_sfarsit");
+    const daysDisplay = document.getElementById("numar-zile-display");
+
+    function calcDays() {
+        if (startDate.value && endDate.value) {
+            const s = new Date(startDate.value);
+            const e = new Date(endDate.value);
+            const diff = Math.max(0, Math.round((e - s) / (1000 * 60 * 60 * 24)));
+            daysDisplay.textContent = diff + " zile";
+            daysDisplay.classList.remove("d-none");
+        } else {
+            daysDisplay.classList.add("d-none");
+        }
+    }
+
+    startDate.addEventListener("change", calcDays);
+    endDate.addEventListener("change", calcDays);
+    calcDays();
+});
+</script>
+{% endblock %}
